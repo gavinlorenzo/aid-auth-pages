@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AID Email Confirmation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3ede3;
+      --card: rgba(255, 251, 244, 0.97);
+      --ink: #241912;
+      --muted: #67594e;
+      --border: rgba(90, 63, 40, 0.14);
+      --success: #276749;
+      --error: #a3322a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font: 16px/1.6 Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top, rgba(163, 90, 45, 0.18), transparent 34%),
+        linear-gradient(180deg, #fbf6ed 0%, var(--bg) 100%);
+    }
+
+    main {
+      width: min(700px, 100%);
+      padding: 34px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 20px 60px rgba(57, 37, 23, 0.14);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 0.98;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .panel {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .panel strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .state-success .status {
+      color: var(--success);
+    }
+
+    .state-error .status {
+      color: var(--error);
+    }
+
+    .detail {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <main id="page" class="state-success">
+    <p class="eyebrow">AID</p>
+    <h1 id="title">Email confirmed</h1>
+    <p id="summary">Your AID account is ready. Return to the extension popup and sign in there.</p>
+
+    <div class="panel">
+      <strong class="status" id="status-line">You can close this tab after you sign in.</strong>
+      <div id="detail" class="detail"></div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const page = document.getElementById('page');
+      const title = document.getElementById('title');
+      const summary = document.getElementById('summary');
+      const statusLine = document.getElementById('status-line');
+      const detail = document.getElementById('detail');
+
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const queryParams = new URLSearchParams(window.location.search);
+      const errorCode = hashParams.get('error_code') || queryParams.get('error_code');
+      const errorDescription = hashParams.get('error_description') || queryParams.get('error_description');
+      const type = hashParams.get('type') || queryParams.get('type');
+
+      if (window.location.hash) {
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      }
+
+      if (errorCode || errorDescription) {
+        page.className = 'state-error';
+        title.textContent = 'Confirmation failed';
+        summary.textContent = 'The verification link could not be completed. Request a fresh email from Gavin and try again.';
+        statusLine.textContent = 'This tab is safe to close after you retry.';
+        detail.textContent = [errorCode, errorDescription].filter(Boolean).join(': ');
+        return;
+      }
+
+      if (type && type !== 'signup') {
+        statusLine.textContent = 'Return to the extension and continue there.';
+        detail.textContent = 'Verified flow: ' + type;
+        return;
+      }
+
+      detail.textContent = 'Next step: open the AID extension popup in your browser and sign in with the email and password you just verified.';
+    })();
+  </script>
+</body>
+</html>
